@@ -1,0 +1,75 @@
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts
+build/
+dist/
+
+# ==========================================
+# Django
+# ==========================================
+
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# ==========================================
+# Node.js / TypeScript
+# ==========================================
+
+node_modules/
+.npm/
+*.tsbuildinfo
+coverage/
+
+# ==========================================
+# Vite
+# ==========================================
+
+.vite/
+
+# ==========================================
+# Emscripten / C
+# ==========================================
+
+*.o
+*.obj
+*.bc
+*.a
+
+# ==========================================
+# IDE / OS
+# ==========================================
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Local environment
+# ==========================================
+
+.env
+.env.*
+!.env.example

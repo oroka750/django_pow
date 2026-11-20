@@ -1,0 +1,29 @@
+# django_pow
+
+A Django implementation of Proof-of-work-based ratelimiting with simple decorator and middleware usage.
+
+This library also includes a browser implementation (fetch wrapper) using WebWorkers + WebAssembly.
+
+
+## Requirements
+- Python3.13+
+- Django6.0+
+
+## Usage
+### With decorator
+```python
+from pow.decorators import require_pow
+
+@require_pow(cost=3)
+def my_heavy_loading_view(request):
+    ...
+```
+
+### With middleware
+```python
+
+```
+
+## Quick Start
+
+## Customize
