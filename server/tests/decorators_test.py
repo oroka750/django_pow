@@ -4,14 +4,14 @@ from django.test import Client, TestCase, override_settings
 from django.urls import path
 from unittest.mock import patch
 
-from ..packages import settings
-from ..packages.helpers.exceptions import InvalidArgument, BadNonce
-from ..packages.core import managers
-from ..packages.core.managers import POWManager
-from ..packages.core.recorders import POWRecorderRedis
-from ..packages.helpers import structs
-from ..packages.helpers.converters import bytes_to_base64url
-from ..packages.decorators import require_pow
+from ..pow import settings
+from ..pow.helpers.exceptions import InvalidArgument, BadNonce
+from ..pow.core import managers
+from ..pow.core.managers import POWManager
+from ..pow.core.recorders import POWRecorderRedis
+from ..pow.helpers import structs
+from ..pow.helpers.converters import bytes_to_base64url
+from ..pow.decorators import require_pow
 
 
 @require_pow()

@@ -1,5 +1,5 @@
-from ...packages.helpers.get_hash import get_hash
-from ...packages.helpers.structs import HashAlgorithm
+from ...pow.helpers.get_hash import get_hash
+from ...pow.helpers.structs import HashAlgorithm
 
 def solve_pow(challenge: bytes, difficulty: int, nonce_min: int, algorithm: HashAlgorithm) -> bytes:
     nonce = bytearray([0] * nonce_min)

@@ -4,12 +4,12 @@ from django.test import Client, TestCase, override_settings
 from django.urls import path
 from unittest.mock import patch
 
-from ..packages import settings
-from ..packages.core.managers import POWManager
-from ..packages.core.recorders import POWRecorderRedis
-from ..packages.helpers import structs
-from ..packages.helpers.exceptions import BadNonce
-from ..packages.middlewares import POWMiddleware
+from ..pow import settings
+from ..pow.core.managers import POWManager
+from ..pow.core.recorders import POWRecorderRedis
+from ..pow.helpers import structs
+from ..pow.helpers.exceptions import BadNonce
+from ..pow.middlewares import POWMiddleware
 
 
 def sample_view(request):
