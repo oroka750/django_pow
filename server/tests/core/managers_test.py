@@ -3,11 +3,11 @@ from datetime import datetime
 from dataclasses import replace
 from django.test import TestCase
 
-from ...packages.core.recorders import POWRecorderRedis
-from ...packages.core.managers import POWManager
-from ...packages.helpers.converters import bytes_to_base64url
-from ...packages.helpers.structs import POWResponse
-from ...packages.helpers.exceptions import BadNonce, BadOptions
+from ...pow.core.recorders import POWRecorderRedis
+from ...pow.core.managers import POWManager
+from ...pow.helpers.converters import bytes_to_base64url
+from ...pow.helpers.structs import POWResponse
+from ...pow.helpers.exceptions import BadNonce, BadOptions
 from .._helpers.solve_pow import solve_pow
 
 

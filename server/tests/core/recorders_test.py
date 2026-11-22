@@ -1,8 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from django.test import TestCase
 
-from ...packages.core.managers import POWManager
-from ...packages.helpers.exceptions import InsufficientTokens, InvalidArgument
+from ...pow.core.managers import POWManager
+from ...pow.helpers.exceptions import InsufficientTokens, InvalidArgument
 
 
 class TestPOWRecorderRedis(TestCase):
