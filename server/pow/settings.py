@@ -15,7 +15,6 @@ constants = {
     # HTTP HEADER
     'POW_HTTP_HEADER_POW_REQUEST': 'X-POWRequest',
     'POW_HTTP_HEADER_POW_RESPONSE': 'X-POWResponse',
-    'POW_HTTP_HEADER_POW_RESPONSE_RESULT': 'X-POWResponse-Result'
 }
 
 
@@ -37,7 +36,6 @@ def _validate(constant):
         case (
             'POW_HTTP_HEADER_POW_REQUEST'
             | 'POW_HTTP_HEADER_POW_RESPONSE'
-            | 'POW_HTTP_HEADER_POW_RESPONSE_RESULT'
         ):
             if not isinstance(value, str):
                 raise ImproperlyConfigured(f'{constant} must be str.')

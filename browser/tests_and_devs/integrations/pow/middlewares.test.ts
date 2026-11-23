@@ -36,7 +36,6 @@ describe('PowMiddleware', () => {
   const endpoint = '/api/v1/test'
   const headerReq = 'X-Pow-Request'
   const headerRes = 'X-Pow-Response'
-  const headerResResult = 'X-Pow-Result'
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -49,7 +48,6 @@ describe('PowMiddleware', () => {
     middleware = new PowMiddleware(
       headerReq,
       headerRes,
-      headerResResult,
     )
   })
 

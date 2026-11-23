@@ -75,7 +75,7 @@ class POWManager:
     def __init__(
         self, 
         key: bytes,
-        fallback_keys: list[bytes] | None,
+        fallback_keys: list[bytes] | None = None,
         algorithm: HashAlgorithm = HashAlgorithm.SHA256,
         difficulty: int = 20,   # Recommended to set 20
         nonce_max_len: int = 7,
@@ -122,7 +122,7 @@ class POWManager:
         object.__setattr__(self, "nonce_max_len", nonce_max_len)
 
         if type(challenge_timeout) is not int or not (0 < challenge_timeout and challenge_timeout < 604800):
-            raise InvalidArgument('challenge_timeout must be positive integer, less than 3600.')
+            raise InvalidArgument('challenge_timeout must be positive integer, less than 604800.')
         object.__setattr__(self, "challenge_timeout", challenge_timeout)
 
         if type(challenge_timein) is not int or not (0 <= challenge_timein and challenge_timein < self.challenge_timeout):

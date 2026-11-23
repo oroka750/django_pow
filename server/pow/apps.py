@@ -2,7 +2,7 @@ from django.apps import AppConfig
 
 class POWConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'backend.pow'
+    name = 'pow'
     label = 'pow'
 
     def ready(self):

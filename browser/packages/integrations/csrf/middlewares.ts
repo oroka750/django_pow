@@ -6,8 +6,8 @@ import { AbstractBaseMiddleware } from "../../core/middleware";
  */
 export class CsrfMiddleware extends AbstractBaseMiddleware {
   constructor(
-    private readonly httpHeaderCsrfToken: string,
-    private readonly cookieNameCsrfToken: string,
+    private readonly httpHeaderCsrfToken: string = "X-CSRFToken",
+    private readonly cookieNameCsrfToken: string = "csrftoken",
   ) {
     super();
   }
@@ -41,8 +41,3 @@ export class CsrfMiddleware extends AbstractBaseMiddleware {
     return [retryResponse, retryRequest];
   }
 }
-
-export const csrfMiddleware = new CsrfMiddleware(
-  'X-CSRFToken',
-  'csrftoken',
-);
