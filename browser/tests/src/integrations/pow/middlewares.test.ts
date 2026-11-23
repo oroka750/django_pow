@@ -7,7 +7,7 @@ const { mockWorkerSolve } = vi.hoisted(() => ({
   mockWorkerSolve: vi.fn(),
 }))
 
-vi.mock('../../../packages/integrations/pow/webworker/powWorkerFrontend', () => ({
+vi.mock('../../../../fetcher/src/integrations/pow/webworker/powWorkerFrontend', () => ({
   PowWorkerFrontendAPI: vi.fn().mockImplementation(function () {
     return {
       solvePow: mockWorkerSolve,
