@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { PowMiddleware } from '../../../packages/integrations/pow/middlewares'
-import { PowRequest, PowRequestStatusCode, PowResponse, PowOptions, HashAlgorithm } from '../../../packages/integrations/pow/helpers/structs'
-import { PowWorkerFrontendAPI } from '../../../packages/integrations/pow/webworker/powWorkerFrontend'
+import { PowMiddleware } from '../../../../../example/django_pow/browser/fetcher/src/integrations/pow/middlewares'
+import { PowRequest, PowRequestStatusCode, PowResponse, PowOptions, HashAlgorithm } from '../../../../../example/django_pow/browser/fetcher/src/integrations/pow/helpers/structs'
+import { PowWorkerFrontendAPI } from '../../../../../example/django_pow/browser/fetcher/src/integrations/pow/webworker/powWorkerFrontend'
 
 const { mockWorkerSolve } = vi.hoisted(() => ({
   mockWorkerSolve: vi.fn(),
