@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { PowOptions, HashAlgorithm, PowWorkerCommand, PowWorkerResponseStatus, SolvePowReturn} from '../../../../../../example/django_pow/browser/fetcher/src/integrations/pow/helpers/structs'
-import { PowWorkerBackendAPI } from '../../../../../../example/django_pow/browser/fetcher/src/integrations/pow/webworker/powWorkerBackend'
+import { PowOptions, HashAlgorithm, PowWorkerCommand, PowWorkerResponseStatus, SolvePowReturn} from '../../../../../fetcher/src/integrations/pow/helpers/structs'
+import { PowWorkerBackendAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerBackend'
 
 // Helper to verify nonce client-side using Web Crypto API
 const verifyNonce = async (options: PowOptions, nonce: Uint8Array): Promise<boolean> => {

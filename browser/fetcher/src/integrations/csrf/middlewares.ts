@@ -1,4 +1,4 @@
-import { AbstractBaseMiddleware } from "../../core/middleware";
+import { AbstractBaseMiddleware } from "../../middleware";
 
 
 /**
