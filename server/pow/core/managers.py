@@ -95,7 +95,6 @@ class POWManager:
             or not all(isinstance(f_key, bytes) and f_key for f_key in fallback_keys)
         ):
             raise InvalidArgument('fallback_keys must be a list of bytes.')
-        
         object.__setattr__(self, "keys", [key] + (fallback_keys or []))
         
         if not isinstance(algorithm, HashAlgorithm):
@@ -154,7 +153,7 @@ class POWManager:
             raise InvalidArgument("recorder must be an instance of AbstractBasePOWRecorder.")
 
         if isinstance(recorder, POWRecorderLocMem):
-            logger.warning("POWManager.finalize(): POWRecorderLocMem is not suggested to use in production.")
+            logger.warning("POWManager.finalize(): POWRecorderLocMem is highly discouraged to use in production.")
 
         object.__setattr__(self, "recorder", recorder)
         object.__setattr__(self, "_finalized", True)
