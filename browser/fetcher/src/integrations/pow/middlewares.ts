@@ -1,4 +1,4 @@
-import { AbstractBaseMiddleware } from '../../core/middleware';
+import { AbstractBaseMiddleware } from '../../middleware'
 import { PowRequest, PowRequestStatusCode, PowResponse } from './helpers/structs'
 import { PowWorkerFrontendAPI } from './webworker/powWorkerFrontend'
 

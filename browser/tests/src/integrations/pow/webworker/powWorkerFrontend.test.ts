@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PowWorkerFrontendAPI } from '../../../../../../example/django_pow/browser/fetcher/src/integrations/pow/webworker/powWorkerFrontend';
-import { PowOptions, PowWorkerResponseStatus, type PowWorkerResponse } from '../../../../../../example/django_pow/browser/fetcher/src/integrations/pow/helpers/structs';
-
+import { PowWorkerFrontendAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerFrontend';
+import { PowOptions, PowWorkerResponseStatus, type PowWorkerResponse } from '../../../../../fetcher/src/integrations/pow/helpers/structs';
 
 describe('PowWorkerFrontendAPI', () => {
   // init mocks
