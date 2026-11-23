@@ -48,9 +48,9 @@ To save application resources, place them as early as possible.
 
 ### ---Browser---
 ```typescript
-import { Fetcher } from '@fetcher/core/fetcher'
-import { PowMiddleware } from '@fetcher/integrations/pow/middlewares'
-import { CsrfMiddleware } from '@fetcher/integrations/csrf/middlewares'
+import { Fetcher } from '@fetcher/src/fetcher'
+import { PowMiddleware } from '@fetcher/src/integrations/pow/middlewares'
+import { CsrfMiddleware } from '@fetcher/src/integrations/csrf/middlewares'
 
 const fetcher = new Fetcher([
     new CsrfMiddleware(),

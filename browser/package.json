@@ -1,9 +1,9 @@
 {
-  "name": "@fetcher",
+  "name": "@fetcher/src",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "exports": {
-    "./*": "./fetcher/*"
+    "./*": "./fetcher/src/*"
   }
 }
