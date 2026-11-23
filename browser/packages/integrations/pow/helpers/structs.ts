@@ -150,12 +150,6 @@ export class PowOptions {
 }
 
 
-export enum PowResponseResultCode {
-  ACCEPTED = 200,
-  REJECTED = 400
-}
-
-
 export class PowResponse {
   constructor(
     public readonly options: PowOptions,

@@ -44,7 +44,6 @@ MIDDLEWARE = [
 **Note**: Decorator/Middleware ordering affects which decorator/middleware executes before PoW verification. 
 To save application resource, place them as early as possible.
 
-
 ### ---Browser---
 ```typescript
 import { Fetcher } from '@fetcher/core/fetcher'
@@ -96,7 +95,7 @@ INSTALLED_APPS = [
 ]
 
 POW_MANAGER = POWManager(
-    key=os.environ["POW_KEY"],
+    key=os.environ["POW_KEY"].encode(),
     difficulty=20,
     challenge_timeout=3600,
 )
@@ -109,5 +108,5 @@ pow_cache_client = Redis(
 )
 pow_cache_client.config_set("maxmemory-policy", "noeviction")
 
-POW_RECORDER = POWRecorderRedis(cache_client)
+POW_RECORDER = POWRecorderRedis(pow_cache_client)
 ```
