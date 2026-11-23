@@ -76,13 +76,14 @@ const response = await fetcher.fetch(
 
 ### Install
 ```bash
+# cd path/to/your/project   (Where your node_modules lives in)
 git clone https://github.com/oroka750/django_pow
-cd django_pow
-python -m pip install ./server
-npm install ./browser
+python -m pip install ./django_pow/server
+npm pack ./django_pow/browser
+npm install ./django_pow/fetcher-src-0.1.0.tgz
 ```
 
-**Note**: This does not automatically install dependencies such as Django, Redis, etc. Install them separately by following the official documentation.
+**Note**: This clones `django_pow` into your current directory. Once installation completes and you confirm the package "pow" and "fetcher" is available in your environment, you can remove the cloned `django_pow` directory if you no longer need it (a removal command is intentionally omitted for safety). Keep it if you plan to reinstall or update from the local clone later.
 
 ### Setup Django
 
