@@ -86,7 +86,7 @@ npm install ./browser
 ```python
 # project/settings.py
 import os
-from pow.core.manager import POWManager
+from pow.core.managers import POWManager
 from pow.integrations.redis import POWRecorderRedis
 from redis import Redis
 
@@ -98,15 +98,16 @@ INSTALLED_APPS = [
 POW_MANAGER = POWManager(
     key=os.environ["POW_KEY"],
     difficulty=20,
-    timeout=3600,
+    challenge_timeout=3600,
 )
 
-POW_RECORDER = POWRecorderRedis(
-    Redis(
-        host="cache",
-        port=6379,
-        db=0,
-        password=os.environ["REDIS_PASSWORD"],
-    )
+pow_cache_client = Redis(
+    host="cache",
+    port=6379,
+    db=0,
+    password=os.environ["REDIS_PASSWORD"],
 )
+pow_cache_client.config_set("maxmemory-policy", "noeviction")
+
+POW_RECORDER = POWRecorderRedis(cache_client)
 ```
