@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from ..pow import settings
 from ..pow.core.managers import POWManager
-from ..pow.core.recorders import POWRecorderRedis
+from ..pow.core.recorders import POWRecorderLocMem
 from ..pow.helpers import structs
 from ..pow.helpers.exceptions import BadNonce
 from ..pow.middlewares import POWMiddleware
@@ -20,16 +20,25 @@ urlpatterns = [
     path("test-view/", sample_view),
 ]
 
+test_manager = POWManager(
+    key=b"test_secret_key_1234567890",
+    difficulty=1,
+    token_grant=6,
+    token_cost=3
+)
+test_recorder = POWRecorderLocMem()
+test_manager.finalize(test_recorder)
+
 
 @override_settings(
-    POW_MANAGER=POWManager(difficulty=1, token_grant=6, token_cost=3, recorder=POWRecorderRedis()),
+    POW_MANAGER=test_manager,
+    POW_RECORDER=test_recorder,
     POW_HTTP_HEADER_POW_RESPONSE='X-POWResponse',
     POW_HTTP_HEADER_POW_REQUEST='X-POWRequest',
     MIDDLEWARE=[
         'django.contrib.sessions.middleware.SessionMiddleware',
         'django.middleware.common.CommonMiddleware',
-        # Adjust this string path to match your actual app module structure
-        f'{__name__.rsplit(".", 1)[0]}.middlewares.POWMiddleware'
+        'pow.middlewares.POWMiddleware'
     ],
     ROOT_URLCONF=__name__
 )
@@ -42,12 +51,12 @@ class TestPOWMiddleware(TestCase):
 
     def test_middleware_no_pow_response_header(self):
         """
-        Test that a request without a PoW response header is rejected with 401
+        Test that a request without a PoW response header is rejected with 403
         and includes an X-POWRequest header with status 'REQUIRED'.
         """
         response = self.client.get("/test-view/")
 
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json(), {"error": "pow required"})
         self.assertIn(self.header_request, response.headers)
 
@@ -99,7 +108,7 @@ class TestPOWMiddleware(TestCase):
     def test_middleware_invalid_pow_response(self):
         """
         Test that an invalid or tampered PoW response raises an exception during verification,
-        results in a 401 response, and attaches an X-POWRequest header with status 'REQUIRED'.
+        results in a 403 response, and attaches an X-POWRequest header with status 'REQUIRED'.
         """
         with patch.object(POWManager, 'verify_response', side_effect=BadNonce("Invalid")):
             response = self.client.get(
@@ -107,7 +116,8 @@ class TestPOWMiddleware(TestCase):
                 **{f"HTTP_{self.header_response.upper().replace('-', '_')}": "malformed_or_invalid_json"}
             )
 
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"error": "pow required"})
         self.assertIn(self.header_request, response.headers)
 
         pow_req = structs.POWRequest.from_json(response.headers[self.header_request])
