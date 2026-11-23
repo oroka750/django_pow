@@ -13,7 +13,7 @@ But it does not replace infrastructure-level DDoS mitigation or request rate lim
 
 ## Requirements
 - Python 3.13+
-- Django 6.0+ (also compatible with Django 4.2+ / 5.0+)
+- Django 4.2+
 - Redis
 
 
