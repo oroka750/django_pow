@@ -19,7 +19,7 @@ def require_pow(
         cost: Indicates how many token (the use of pow response) to consume for hitting the decorated view.
 
     Returns:
-        401: Indicates that the request has no sufficient pow tokens.
+        403: Indicates that the request has no sufficient pow tokens.
     """
     if cost is not None and (type(cost) is not int or cost < 0):
         raise InvalidArgument('cost must be non-negative integer.')

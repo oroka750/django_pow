@@ -8,7 +8,7 @@ from ..pow import settings
 from ..pow.helpers.exceptions import InvalidArgument, BadNonce
 from ..pow.core import managers
 from ..pow.core.managers import POWManager
-from ..pow.core.recorders import POWRecorderRedis
+from ..pow.core.recorders import POWRecorderLocMem
 from ..pow.helpers import structs
 from ..pow.helpers.converters import bytes_to_base64url
 from ..pow.decorators import require_pow
@@ -32,12 +32,22 @@ urlpatterns = [
     path("require-pow-test-c/", require_pow_test_view_c)
 ]
 
+test_manager = POWManager(
+    key=b"test_secret_key_1234567890",
+    difficulty=1,
+    token_grant=6,
+    token_cost=3
+)
+test_recorder = POWRecorderLocMem()
+test_manager.finalize(test_recorder)
+
 
 @override_settings(
-    POW_MANAGER=POWManager(difficulty=1, token_grant=6, token_cost=3, recorder=POWRecorderRedis()),
-    POW_HTTP_HEADER_POW_RESPONSE = 'X-POWResponse',
-    POW_HTTP_HEADER_POW_REQUEST = 'X-POWRequest',
-    ROOT_URLCONF = __name__
+    POW_MANAGER=test_manager,
+    POW_RECORDER=test_recorder,
+    POW_HTTP_HEADER_POW_RESPONSE='X-POWResponse',
+    POW_HTTP_HEADER_POW_REQUEST='X-POWRequest',
+    ROOT_URLCONF=__name__
 )
 class TestRequirePow(TestCase):
     def setUp(self) -> None:
@@ -55,20 +65,14 @@ class TestRequirePow(TestCase):
         2. Test if require-pow-test-c consumes 0 tokens.
         3. Test if require-pow-test-a consumes 3 tokens.
         4. Test if valid pow response initializes token grant and consumes cost.
-        5. Test if invalid response returns 401.
+        5. Test if invalid response returns 403.
         """
         # Generate a valid dummy response object for testing
         options = self.manager.generate_options()
         dummy_nonce = b'\x01'
         pow_response = structs.POWResponse(options=options, nonce=dummy_nonce)
-        token_key = self.helper_get_token_key(pow_response)
-
-        # Clean cache before test
-        self.manager.recorder.cache_client.delete(token_key)
 
         # 1. Test if require-pow-test-b consumes 5 tokens.
-        self.manager.recorder.cache_client.set(token_key, 5, 60)
-        
         with patch.object(managers.POWManager, 'verify_response', return_value=0):
             response = self.client.get(
                 "/require-pow-test-b/", 
@@ -77,7 +81,6 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 2. Test if require-pow-test-c consumes 0 tokens.
-        self.manager.recorder.cache_client.set(token_key, 5, 60)
         with patch.object(managers.POWManager, 'verify_response', return_value=5):
             response = self.client.get(
                 "/require-pow-test-c/", 
@@ -86,7 +89,6 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 3. Test if require-pow-test-a consumes 3 tokens.
-        self.manager.recorder.cache_client.set(token_key, 3, 60)
         with patch.object(managers.POWManager, 'verify_response', return_value=0):
             response = self.client.get(
                 "/require-pow-test-a/", 
@@ -95,7 +97,6 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 4. Test initialization and consumption on first valid response
-        self.manager.recorder.cache_client.delete(token_key)
         with patch.object(managers.POWManager, 'verify_response', return_value=3):
             response = self.client.get(
                 "/require-pow-test-a/", 
@@ -103,12 +104,13 @@ class TestRequirePow(TestCase):
             )
         self.assertEqual(response.status_code, 200)
 
-        # 5. Test if invalid response returns 401.
+        # 5. Test if invalid response returns 403.
         response = self.client.get(
             "/require-pow-test-a/", 
             **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": "invalid_json"}
         )
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"error": "pow required"})
 
     def testReject(self):
         """
@@ -117,22 +119,20 @@ class TestRequirePow(TestCase):
         """
         # 1. Test if it rejects request with no pow token.
         response = self.client.get("/require-pow-test-a/")
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"error": "pow required"})
 
         # 2. Test if it rejects request with insufficient tokens.
         options = self.manager.generate_options()
         pow_response = structs.POWResponse(options=options, nonce=b'\x02')
-        token_key = self.helper_get_token_key(pow_response)
-        
-        # Set remaining tokens below required cost (cost is 3, tokens set to 2)
-        self.manager.recorder.cache_client.set(token_key, 2, 60)
 
         with patch.object(managers.POWManager, 'verify_response', side_effect=BadNonce("Insufficient")):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
             )
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"error": "pow required"})
 
     def testPOWRequestFeature(self):
         """
