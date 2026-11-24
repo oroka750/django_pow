@@ -197,7 +197,7 @@ class POWManager:
         response: POWResponse,
         token_grant: int | None = None,
         token_cost: int | None = None
-    ):
+    ) -> int:
         """
         Arguments:
             `response`: 
