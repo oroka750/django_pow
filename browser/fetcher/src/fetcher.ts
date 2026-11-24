@@ -33,7 +33,7 @@ export class Fetcher {
   ): Promise<Response> {
     if (this.validateOrigin(request.url)) {
       for (const middleware of this.middlewares) {
-        request = await middleware._processRequest(request)
+        request = await middleware.processRequest(request)
       }
     }
     if (!this.validateOrigin(request.url)) throw new TypeError('Request origin is changed by middleware.')
@@ -45,7 +45,7 @@ export class Fetcher {
 
     if (this.validateOrigin(request.url) && this.validateOrigin(response.url)) {
       for (const middleware of [...this.middlewares].reverse()) {
-        const processResponseReturn = await middleware._processResponse(response, request)
+        const processResponseReturn = await middleware.processResponse(response, request)
         response = processResponseReturn[0]
         request = processResponseReturn[1]
       }

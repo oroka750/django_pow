@@ -1,27 +1,15 @@
 export abstract class AbstractBaseMiddleware {
 /**
  * Middleware must not consume the body of the given Request/Response.
- * Middleware must not change request url.
+ * Middleware must not change request/response url.
  * Use clone() if necessary.
  */
 
   // ------------------------------------------
-  // Adaptor Properties / Methods
+  // Helper Methods
   // ------------------------------------------
 
-  protected async processRequest(request: Request): Promise<Request> {
-    return request
-  }
-
-  protected async processResponse(response: Response, request: Request): Promise<[Response, Request]> {
-    return [response, request]
-  }
-
-  // ------------------------------------------
-  // Public Methods
-  // ------------------------------------------
-
-  protected getCookie(name: string): string | null {
+  getCookie(name: string): string | null {
     const prefix = `${name}=`;
 
     for (const cookie of document.cookie.split(';')) {
@@ -35,11 +23,15 @@ export abstract class AbstractBaseMiddleware {
     return null;
   }
 
-  async _processRequest(request: Request): Promise<Request> {
-    return this.processRequest(request)
+  // ------------------------------------------
+  // Adaptor Properties / Methods
+  // ------------------------------------------
+
+  async processRequest(request: Request): Promise<Request> {
+    return request
   }
 
-  async _processResponse(response: Response, request: Request): Promise<[Response, Request]> {
-    return this.processResponse(response, request)
+  async processResponse(response: Response, request: Request): Promise<[Response, Request]> {
+    return [response, request]
   }
 }
