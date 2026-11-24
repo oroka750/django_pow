@@ -75,15 +75,22 @@ const response = await fetcher.fetch(
 ## Quick Start
 
 ### Install
-```bash
-# cd path/to/your/project   (Where your node_modules lives in)
+```powershell
+# cd path/to/your/frontend/project   (Where your node_modules lives in)
+
+python -m pip install django    # optional
+python -m pip install redis     # optional
+
 git clone https://github.com/oroka750/django_pow
 python -m pip install ./django_pow/server
 npm pack ./django_pow/browser
-npm install ./django_pow/fetcher-src-0.1.0.tgz
+npm install ./fetcher-src-0.1.0.tgz
+
+Remove-Item -Recurse -Force django_pow
+Remove-Item -Recurse -Force fetcher-src-0.1.0.tgz
 ```
 
-**Note**: This clones `django_pow` into your current directory. Once installation completes and you confirm the package "pow" and "fetcher" is available in your environment, you can remove the cloned `django_pow` directory if you no longer need it (a removal command is intentionally omitted for safety). Keep it if you plan to reinstall or update from the local clone later.
+**Note**: This clones `django_pow` into your current directory. Once installation completes and you confirm the package "pow" and "fetcher" is available in your environment, you can remove the cloned `django_pow` and `fetcher-src-0.1.0.tgz` directory if you no longer need it (a removal command is intentionally omitted for safety). Keep it if you plan to reinstall or update from the local clone later.
 
 ### Setup Django
 
@@ -99,8 +106,10 @@ INSTALLED_APPS = [
     'pow.apps.POWConfig',
 ]
 
+...
+
 POW_MANAGER = POWManager(
-    key=os.environ["POW_KEY"].encode(),
+    key="my_super_strong_key".encode(),
     difficulty=20,
     challenge_timeout=3600,
 )
@@ -109,7 +118,7 @@ pow_cache_client = Redis(
     host="cache",
     port=6379,
     db=0,
-    password=os.environ["REDIS_PASSWORD"],
+    password="my_super_strong_password",
 )
 pow_cache_client.config_set("maxmemory-policy", "noeviction")
 
