@@ -90,7 +90,6 @@ Remove-Item -Recurse -Force django_pow
 Remove-Item -Recurse -Force fetcher-src-0.1.0.tgz
 ```
 
-**Note**: This clones `django_pow` into your current directory. Once installation completes and you confirm the package "pow" and "fetcher" is available in your environment, you can remove the cloned `django_pow` and `fetcher-src-0.1.0.tgz` directory if you no longer need it (a removal command is intentionally omitted for safety). Keep it if you plan to reinstall or update from the local clone later.
 
 ### Setup Django
 

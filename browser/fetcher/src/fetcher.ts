@@ -1,9 +1,11 @@
 import { AbstractBaseMiddleware } from "./middleware"
 
 export class Fetcher {
+  private readonly allowedOrigins: string[]
+
   constructor(
     private readonly middlewares: AbstractBaseMiddleware[],
-    private readonly allowedOrigins?: string[]
+    allowedOrigins?: string[]
   ) {
     this.allowedOrigins = (allowedOrigins ?? [location.origin]).map(origin => new URL(origin).origin)
   }
