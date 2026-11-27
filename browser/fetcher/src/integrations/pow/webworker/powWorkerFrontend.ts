@@ -13,28 +13,20 @@ export class PowWorkerFrontendAPI {
     this.worker.onmessage = (event: MessageEvent<PowWorkerResponse>) => {
       const { id, status, data } = event.data;
       const connection = this.activeConnections.get(id);
-
       if (!connection) return;
 
       this.activeConnections.delete(id);
 
-      if (status === PowWorkerResponseStatus.SUCCESS) {
-        connection.resolve(data);
-      } else {
-        connection.reject(new Error(data as string));
-      }
+      if (status === PowWorkerResponseStatus.SUCCESS) connection.resolve(data); 
+      else connection.reject(new Error(data as string));
     };
 
     this.worker.onerror = (event: ErrorEvent) => {
-      this.rejectAll(
-        new Error(event.message || 'Worker execution failed.'),
-      );
+      this.rejectAll(new Error(event.message || 'Worker execution failed.'));
     };
 
     this.worker.onmessageerror = () => {
-      this.rejectAll(
-        new Error('Failed to deserialize a Worker message.'),
-      );
+      this.rejectAll(new Error('Failed to deserialize a Worker message.'));
     };
   }
 
@@ -49,12 +41,7 @@ export class PowWorkerFrontendAPI {
 
 
   async solvePow(options: PowOptions): Promise<Uint8Array> {
-    const id = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      const v = c === 'x' ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
-
+    const id = crypto.randomUUID()
     const request: PowWorkerRequest = {
       id,
       command: PowWorkerCommand.SOLVE_POW,

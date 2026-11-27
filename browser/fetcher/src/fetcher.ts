@@ -29,8 +29,11 @@ export class Fetcher {
   // ------------------------------------------
 
   async fetch(
-    request: Request
+    input: RequestInfo | URL, 
+    init?: RequestInit
   ): Promise<Response> {
+    let request = new Request(input, init)
+
     if (this.validateOrigin(request.url)) {
       for (const middleware of this.middlewares) {
         request = await middleware.processRequest(request)
