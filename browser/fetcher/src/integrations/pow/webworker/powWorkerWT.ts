@@ -2,7 +2,7 @@ import { PowOptions, PowWorkerCommand, PowWorkerResponseStatus, SolvePowReturn, 
 import initPowModule, { type PowModule } from "../webassembly/initPowModule";
 
 
-export class PowWorkerBackendAPI {
+export class PowWorkerWorkerThreadAPI {
   /**
    * Exported for testing purposes: Not intended for use outside the worker thread.
    *
@@ -17,7 +17,7 @@ export class PowWorkerBackendAPI {
     wasmModule: PowModule | null = null
   ) {
     if (!wasmModule) wasmModule = await initPowModule()
-    return new PowWorkerBackendAPI(wasmModule)
+    return new PowWorkerWorkerThreadAPI(wasmModule)
   }
 
   async solvePow(
@@ -42,9 +42,7 @@ export class PowWorkerBackendAPI {
 
       // Run pow
       const solvePowReturn = this.wasmModule._solve_pow(challengePtr, options.challenge.length, options.nonceMinSize, options.nonceMaxSize, options.difficulty, outDataPtrPtr, outDataSizePtr);
-      if (solvePowReturn !== SolvePowReturn.SUCCESS) {
-        throw new Error(`c error: ${SolvePowReturn[solvePowReturn]}`);
-      }
+      if (solvePowReturn !== SolvePowReturn.SUCCESS) throw new Error(`c error: ${SolvePowReturn[solvePowReturn]}`);
 
       // Extract nonce
       resultPtr = this.wasmModule.getValue(outDataPtrPtr, 'i32');

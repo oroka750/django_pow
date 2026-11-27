@@ -1,6 +1,6 @@
 import { AbstractBaseMiddleware } from '../../middleware'
 import { PowRequest, PowRequestStatusCode, PowResponse } from './helpers/structs'
-import { PowWorkerFrontendAPI } from './webworker/powWorkerFrontend'
+import { PowWorkerMainThreadAPI } from './webworker/powWorkerMT'
 
 export class PowMiddleware extends AbstractBaseMiddleware {
   constructor(
@@ -12,7 +12,7 @@ export class PowMiddleware extends AbstractBaseMiddleware {
     super()
   }
 
-  private readonly workerAPI = new PowWorkerFrontendAPI()
+  private readonly workerAPI = new PowWorkerMainThreadAPI()
   private readonly supportsWebLocks: boolean = typeof navigator !== "undefined" && typeof navigator.locks?.request === "function"
   private readonly storage: Storage = this.supportsWebLocks ? localStorage : sessionStorage
 

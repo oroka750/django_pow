@@ -1,6 +1,6 @@
 import { PowOptions, PowWorkerCommand, PowWorkerResponseStatus, type PowWorkerRequest, type PowWorkerResponse } from '../helpers/structs';
 
-export class PowWorkerFrontendAPI {
+export class PowWorkerMainThreadAPI {
   /**
    * @param worker: PowWorker instance to connect via this API.
    * @param activeConnections: Dict of promises waiting for worker's response,
@@ -48,7 +48,7 @@ export class PowWorkerFrontendAPI {
       data: JSON.stringify(options),
     };
 
-    const promise = new Promise<Uint8Array>((resolve, reject) => {
+    return new Promise<Uint8Array>((resolve, reject) => {
       this.activeConnections.set(
         id,
         {
@@ -71,7 +71,5 @@ export class PowWorkerFrontendAPI {
         reject(error)
       }
     });
-
-    return promise
   }
 }
