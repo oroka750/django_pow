@@ -96,14 +96,14 @@ describe('PowMiddleware', () => {
     const options = createTestOptions()
     const mockResponse = new PowResponse(options, new Uint8Array([1]))
 
-    mockStorage.setItem('currentPowResponse', mockResponse.toJSON())
+    mockStorage.setItem('currentPowResponse', JSON.stringify(mockResponse))
 
     const request = new Request(endpoint, {
       method: 'GET',
     })
 
     const processedRequest = await middleware.processRequest(request)
-    expect(processedRequest.headers.get(headerRes)).toBe(mockResponse.toJSON())
+    expect(processedRequest.headers.get(headerRes)).toBe(JSON.stringify(mockResponse))
   })
 
   it('should ignore responses that do not contain an X-Pow-Request header', async () => {
@@ -122,7 +122,7 @@ describe('PowMiddleware', () => {
     const request = new Request(endpoint)
     const response = new Response('OK', {
       status: 200,
-      headers: { [headerReq]: powReq.toJSON() },
+      headers: { [headerReq]: JSON.stringify(powReq) },
     })
 
     await middleware.processResponse(response, request)
@@ -141,7 +141,7 @@ describe('PowMiddleware', () => {
 
     const initialResponse = new Response('Forbidden', {
       status: 403,
-      headers: { [headerReq]: powReq.toJSON() },
+      headers: { [headerReq]: JSON.stringify(powReq) },
     })
 
     const successRetryResponse = new Response('Success after retry', {
@@ -169,12 +169,12 @@ describe('PowMiddleware', () => {
 
     const initialResponse = new Response('Forbidden', {
       status: 403,
-      headers: { [headerReq]: powReq.toJSON() },
+      headers: { [headerReq]: JSON.stringify(powReq) },
     })
 
     const failedRetryResponse = new Response('Still Forbidden', {
       status: 403,
-      headers: { [headerReq]: powReq.toJSON() }, // Still requires PoW
+      headers: { [headerReq]: JSON.stringify(powReq) }, // Still requires PoW
     })
 
     const globalFetchMock = vi.fn().mockResolvedValue(failedRetryResponse)
@@ -193,11 +193,11 @@ describe('PowMiddleware', () => {
 
     const initialResponse1 = new Response('Forbidden', {
       status: 403,
-      headers: { [headerReq]: powReq.toJSON() },
+      headers: { [headerReq]: JSON.stringify(powReq) },
     })
     const initialResponse2 = new Response('Forbidden', {
       status: 403,
-      headers: { [headerReq]: powReq.toJSON() },
+      headers: { [headerReq]: JSON.stringify(powReq) },
     })
 
     const successResponse = new Response('OK', { status: 200 })

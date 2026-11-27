@@ -75,8 +75,8 @@ export class PowOptions {
   /**
    * Serializes the options object into a plain JSON-compatible object.
    */
-  toJSON(): string {
-    return JSON.stringify({
+  toJSON(): Record<string, any> {
+    return {
       challenge: bytesToBase64URLString(this.challenge),
       nonceMinSize: this.nonceMinSize,
       nonceMaxSize: this.nonceMaxSize,
@@ -86,7 +86,7 @@ export class PowOptions {
       signingTime: this.signingTime,
       algorithm: this.algorithm,
       signature: bytesToBase64URLString(this.signature),
-    })
+    }
   }
 
 
@@ -164,11 +164,11 @@ export class PowResponse {
   }
 
 
-  toJSON(): string {
-    return JSON.stringify({
+  toJSON(): Record<string, any> {
+    return {
       options: this.options.toJSON(),
       nonce: bytesToBase64URLString(this.nonce),
-    });
+    };
   }
 
 
@@ -213,11 +213,11 @@ export class PowRequest {
   }
 
 
-  toJSON(): string {
-    return JSON.stringify({
+  toJSON(): Record<string, any> {
+    return {
       options: this.options.toJSON(),
       status: this.status,
-    });
+    };
   }
 
 
