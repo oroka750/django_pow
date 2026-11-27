@@ -36,7 +36,7 @@ describe('PowWorkerBackendAPI integration', () => {
     manager.dispatch({
       id: '123',
       command: PowWorkerCommand.SOLVE_POW,
-      data: options.toJSON(),
+      data: JSON.stringify(options),
     })
 
   const createOptions = (challenge: Uint8Array, difficulty = 4) =>

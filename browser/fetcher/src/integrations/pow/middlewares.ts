@@ -55,7 +55,7 @@ export class PowMiddleware extends AbstractBaseMiddleware {
 
       // Prevent wasting valid powResponse generated in same/other tabs concurrently.
       if (
-        (currentPowResponse && currentPowResponse.toJSON() !== sentPowResponse)
+        (currentPowResponse && JSON.stringify(currentPowResponse) !== sentPowResponse)
         || (nextPowResponse && powRequest.status !== PowRequestStatusCode.REQUIRED)
       ) {
         return
@@ -68,11 +68,11 @@ export class PowMiddleware extends AbstractBaseMiddleware {
       }
 
       if (!currentPowResponse || powRequest.status === PowRequestStatusCode.REQUIRED) {
-        this.storage.setItem(this.lsKeyCurrentPowResponse, nextPowResponse.toJSON())
+        this.storage.setItem(this.lsKeyCurrentPowResponse, JSON.stringify(nextPowResponse))
         this.storage.removeItem(this.lsKeyNextPowResponse)
         return
       } else {
-        this.storage.setItem(this.lsKeyNextPowResponse, nextPowResponse.toJSON())
+        this.storage.setItem(this.lsKeyNextPowResponse, JSON.stringify(nextPowResponse))
         return
       }
     }

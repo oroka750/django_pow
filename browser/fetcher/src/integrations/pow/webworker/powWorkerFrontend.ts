@@ -45,7 +45,7 @@ export class PowWorkerFrontendAPI {
     const request: PowWorkerRequest = {
       id,
       command: PowWorkerCommand.SOLVE_POW,
-      data: options.toJSON(),
+      data: JSON.stringify(options),
     };
 
     const promise = new Promise<Uint8Array>((resolve, reject) => {
