@@ -131,9 +131,28 @@ POW_RECORDER = POWRecorderRedis(pow_cache_client)
 
 
 ## Try Example Project
+powershell (Windows)
 ```powershell
 # cd path/to/your/sandbox
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 git clone https://github.com/oroka750/django_pow
-cd ./django_pow/example/backend
+cd django_pow
+python -m pip install --upgrade pip
+python -m pip install "./server[redis]"
+cd ./example/backend
+python manage.py runserver
+```
+
+bash (mac)
+```bash
+# cd path/to/your/sandbox
+python3 -m venv .venv
+source .venv/bin/activate
+git clone https://github.com/oroka750/django_pow
+cd django_pow
+python -m pip install --upgrade pip
+python -m pip install './server[redis]'
+cd example/backend
 python manage.py runserver
 ```
