@@ -51,8 +51,8 @@ class POWRecorderLocMem(AbstractBasePOWRecorder):
         if type(grant) is not int or grant <= 0:
             raise InvalidArgument("grant must be a positive integer.")
 
-        if type(cost) is not int or cost <= 0:
-            raise InvalidArgument("cost must be a positive integer.")
+        if type(cost) is not int or cost < 0:
+            raise InvalidArgument("cost must be a non-negative integer.")
 
         if grant < cost:
             raise InvalidArgument("cost must be less than grant.")
