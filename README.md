@@ -8,7 +8,7 @@ This library also includes a browser implementation (fetch wrapper) using WebWor
 ## Limits & Precaution
 PoW helps mitigate application and its backward (i.e. database) layer resource exhaustion by requiring clients to perform computational work before accessing protected endpoints. 
 
-But it does not replace infrastructure-level DDoS mitigation or request rate limiting: It does not prevent DDoS of invalid request from exhausting application either cache layer resource practically.
+But it does not replace infrastructure-level DoS mitigation or request rate limiting: It does not prevent DoS of invalid request from exhausting application either cache layer resource practically.
 
 
 ## Requirements & Dependencies
