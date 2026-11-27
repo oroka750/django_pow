@@ -5,8 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "django-pow"
 version = "0.1.0"
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.10"
+dependencies = [
+    "Django>=4.2",
+]
+
+[project.optional-dependencies]
+redis = ["redis>=4.0"]
 
 [tool.setuptools.packages.find]
 include = ["pow", "pow.*"]

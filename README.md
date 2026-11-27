@@ -11,10 +11,10 @@ PoW helps mitigate application and its backward (i.e. database) layer resource e
 But it does not replace infrastructure-level DDoS mitigation or request rate limiting: It does not prevent DDoS of invalid request from exhausting application either cache layer resource practically.
 
 
-## Requirements
-- Python 3.13+
+## Requirements & Dependencies
+- Python 3.10+
 - Django 4.2+
-- Redis
+- Redis 4.0+
 
 
 ## Example Usage
@@ -75,12 +75,8 @@ const response = await fetcher.fetch(
 ### Install
 ```powershell
 # cd path/to/your/frontend/project   (Where your node_modules lives in)
-
-python -m pip install django    # optional
-python -m pip install redis     # optional
-
 git clone https://github.com/oroka750/django_pow
-python -m pip install ./django_pow/server
+python -m pip install ./django_pow/server[redis]
 npm pack ./django_pow/browser
 npm install ./fetcher-src-0.1.0.tgz
 

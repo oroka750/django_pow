@@ -38,7 +38,7 @@ class POWManager:
         token_grant: Default initial token budget for a valid response.
             Must be positive. Defaults to 5.
         token_cost: Default number of tokens consumed per successful
-            verification. Must be positive. Defaults to 1.
+            verification. Must be non-negative. Defaults to 1.
     """
     key: bytes = field(init=False)
     keys: tuple[bytes, ...] = field(init=False)
@@ -137,8 +137,8 @@ class POWManager:
             raise InvalidArgument('token_grant must be a positive integer.')
         object.__setattr__(self, "token_grant", token_grant)
 
-        if type(token_cost) is not int or not token_cost > 0:
-            raise InvalidArgument('token_cost must be a positive integer.')
+        if type(token_cost) is not int or token_cost < 0:
+            raise InvalidArgument('token_cost must be a non-negative integer.')
         object.__setattr__(self, "token_cost", token_cost)
 
         object.__setattr__(self, "recorder", None)
@@ -220,11 +220,11 @@ class POWManager:
 
         if token_cost is None:
             token_cost = self.token_cost
-        elif type(token_cost) is not int or token_cost <= 0:
-            raise InvalidArgument("cost must be a positive integer.")
+        elif type(token_cost) is not int or token_cost < 0:
+            raise InvalidArgument('cost must be a non-negative integer.')
 
         if token_grant < token_cost:
-            raise InvalidArgument("cost must be less than grant.")
+            raise InvalidArgument("cost must not exceed grant.")
         
         # verify options
         options = response.options

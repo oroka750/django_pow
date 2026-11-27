@@ -139,7 +139,7 @@ export class PowMiddleware extends AbstractBaseMiddleware {
       if (retryResponse.headers.has(this.httpHeaderPowRequest)) {
         const retryPowRequest = PowRequest.fromJSON(retryResponse.headers.get(this.httpHeaderPowRequest))
         const retrySentPowResponse = retryRequest.headers.get(this.httpHeaderPowResponse)
-        this.rotatePowResponse(retryPowRequest, retrySentPowResponse)
+        this.rotatePowResponse(retryPowRequest, retrySentPowResponse).catch(console.error)
 
         if (retryPowRequest.status === PowRequestStatusCode.REQUIRED) {
           throw new Error('PoW response was rejected after retry.')
