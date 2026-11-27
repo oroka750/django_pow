@@ -1,6 +1,7 @@
 import hashlib, hmac, json, secrets, struct, time
 
 from django.http import JsonResponse, HttpRequest
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from pow.decorators import require_pow
 from pow.core.managers import POWManager
 from pow import settings
@@ -64,6 +65,9 @@ def generate_custom_difficulty_challenge(request: HttpRequest):
     response.headers[settings.POW_HTTP_HEADER_POW_REQUEST] = pow_request.to_json()
     return response
 
+
 @require_pow(1)
+@ensure_csrf_cookie
+@csrf_protect
 def protected_endpoint(request):
     return JsonResponse({}, status=200)
