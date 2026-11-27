@@ -80,8 +80,6 @@ git clone https://github.com/oroka750/django_pow
 python -m pip install ./django_pow/server[redis]
 npm pack ./django_pow/browser
 npm install ./fetcher-src-0.1.0.tgz
-
-# For poweshell
 Remove-Item -Recurse -Force django_pow
 Remove-Item -Recurse -Force fetcher-src-0.1.0.tgz
 ```
@@ -91,15 +89,13 @@ bash (mac)
 # cd path/to/your/frontend/project (Where your node_modules lives in)
 
 git clone https://github.com/oroka750/django_pow
-
 python -m pip install './django_pow/server[redis]'
-
 npm pack ./django_pow/browser
 npm install ./fetcher-src-0.1.0.tgz
-
 rm -rf django_pow
 rm -f fetcher-src-0.1.0.tgz
 ```
+
 
 ### Setup Django
 
@@ -132,4 +128,13 @@ pow_cache_client = Redis(
 pow_cache_client.config_set("maxmemory-policy", "noeviction")
 
 POW_RECORDER = POWRecorderRedis(pow_cache_client)
+```
+
+
+### Try Example Project
+```powershell
+# cd path/to/your/sandbox
+git clone https://github.com/oroka750/django_pow
+cd ./django_pow/example/backend
+python manage.py runserver
 ```
