@@ -58,14 +58,12 @@ const fetcher = new Fetcher([
 ])
 
 const response = await fetcher.fetch(
-    new Request(
-        "https://my-django.com/my-app/my-heavy-loading-view",
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ data: data }),
-        }
-    )
+    "https://my-django.com/my-app/my-heavy-loading-view",
+    {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: data }),
+    }
 )
 ```
 

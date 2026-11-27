@@ -39,7 +39,7 @@ export class Fetcher {
         request = await middleware.processRequest(request)
       }
     }
-    if (!this.validateOrigin(request.url)) throw new TypeError('Request origin is changed by middleware.')
+    if (!this.validateOrigin(request.url)) throw new TypeError('Request url is changed by middleware.')
 
     let response = await fetch(
       request.clone(),
