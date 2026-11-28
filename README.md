@@ -131,7 +131,7 @@ INSTALLED_APPS = [
 ...
 
 POW_MANAGER = PowManager(
-    key="my_super_strong_key".encode(),
+    key="my_super_strong_key".encode(),     # Replace with cryptographically secret one in production.
     difficulty=20,
     challenge_timeout=3600,
 )
@@ -140,7 +140,7 @@ pow_cache_client = Redis(
     host="cache",
     port=6379,
     db=0,
-    password="my_super_strong_password",
+    password="my_super_strong_password",    # Replace with cryptographically secret one in production.
 )
 pow_cache_client.config_set("maxmemory-policy", "noeviction")
 
