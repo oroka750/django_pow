@@ -214,7 +214,6 @@ function measureFPS(timestamp: number) {
 
   const elapsed = timestamp - previousTimestamp;
 
-  // 1秒ごとに FPS を更新
   if (elapsed >= 1000) {
     fps.value = Math.round(frameCount * 1000 / elapsed);
 
