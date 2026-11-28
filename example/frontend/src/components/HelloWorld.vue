@@ -11,7 +11,6 @@
           <v-card
             class="py-4"
             :color="powStatusColor"
-            image="https://cdn.vuetifyjs.com/docs/images/one/create/feature.png"
             rounded="lg"
             variant="tonal"
           >
@@ -24,14 +23,33 @@
             </template>
 
             <template #title>
-              <div class="my-title my-uppercase text-headline-medium font-weight-bold">Pow status: {{ powStatusValue }}</div>
-              <div v-if="errorMsg" class="my-title my-uppercase text-headline-medium font-weight-bold">Error Message: {{ errorMsg }}</div>
+              <div class="d-flex align-center">
+                <div class="my-title text-headline-medium font-weight-bold">
+                  Pow status: {{ powStatusValue }}
+                </div>
+                
+                <v-progress-circular
+                  v-if="powStatusValue === 'CALCULATING'"
+                  class="ml-4"
+                  indeterminate
+                  color="yellow"
+                  size="24"
+                  width="3"
+                />
+              </div>
+
+              <div class="my-title text-body-medium font-weight-bold">
+                Main thread FPS: {{ fps }}
+              </div>
+
+              <div
+                v-if="errorMsg"
+                class="my-title text-body-medium font-weight-bold"
+              >
+                Error Message: {{ errorMsg }}
+              </div>
             </template>
           </v-card>
-        </v-col>
-
-        <v-col>
-          
         </v-col>
 
         <v-col v-for="link in links" :key="link.title" cols="12">
@@ -176,4 +194,44 @@ const links = [
     action: hitCustom,
   },
 ]
+
+
+
+import { onMounted, onUnmounted } from 'vue';
+
+const fps = ref(0);
+
+let animationFrameId: number | null = null;
+let previousTimestamp = 0;
+let frameCount = 0;
+
+function measureFPS(timestamp: number) {
+  if (previousTimestamp === 0) {
+    previousTimestamp = timestamp;
+  }
+
+  frameCount++;
+
+  const elapsed = timestamp - previousTimestamp;
+
+  // 1秒ごとに FPS を更新
+  if (elapsed >= 1000) {
+    fps.value = Math.round(frameCount * 1000 / elapsed);
+
+    frameCount = 0;
+    previousTimestamp = timestamp;
+  }
+
+  animationFrameId = requestAnimationFrame(measureFPS);
+}
+
+onMounted(() => {
+  animationFrameId = requestAnimationFrame(measureFPS);
+});
+
+onUnmounted(() => {
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+  }
+});
 </script>
