@@ -25,7 +25,7 @@ def generate_custom_difficulty_challenge(request: HttpRequest):
         return JsonResponse({"error": "difficulty is required"}, status=400)
     try:
         difficulty = int(difficulty_raw)
-        if type(difficulty) is not int or 1 >= difficulty >= 32:
+        if type(difficulty) is not int or not (1 <= difficulty <= 32):
             raise ValueError()
 
     except (ValueError, TypeError):
