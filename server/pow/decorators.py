@@ -3,9 +3,9 @@ from django.utils.cache import add_never_cache_headers
 from functools import wraps
 
 from . import settings
-from .core.managers import POWManager
+from .core.managers import PowManager
 from .helpers.exceptions import InvalidArgument, BadOptions, BadNonce, Malformed
-from .helpers.structs import POWRequest, POWRequestStatusCode, POWResponse
+from .helpers.structs import PowRequest, PowRequestStatusCode, PowResponse
 
 def require_pow(
     cost: int | None = None,
@@ -31,7 +31,7 @@ def require_pow(
             *args, 
             **kwargs
         ):
-            manager: POWManager = settings.POW_MANAGER
+            manager: PowManager = settings.POW_MANAGER
             if cost is not None and cost > manager.token_grant:
                 raise InvalidArgument('cost must not exceed settings.POW_MANAGER.token_grant.')
             
@@ -45,7 +45,7 @@ def require_pow(
             pow_response_json = request.headers.get(http_header_pow_response)
             if pow_response_json is not None:
                 try:
-                    pow_response = POWResponse.from_json(pow_response_json)
+                    pow_response = PowResponse.from_json(pow_response_json)
                     remaining_tokens = manager.verify_response(
                         response=pow_response,
                         token_cost=cost
@@ -57,9 +57,9 @@ def require_pow(
 
             # Handle pow request
             if (remaining_tokens * 3) < manager.token_grant:
-                pow_request = POWRequest(
+                pow_request = PowRequest(
                     manager.generate_options(),
-                    status=POWRequestStatusCode.REQUIRED if remaining_tokens == 0 else POWRequestStatusCode.SUGGESTED
+                    status=PowRequestStatusCode.REQUIRED if remaining_tokens == 0 else PowRequestStatusCode.SUGGESTED
                 )
                 response.headers[http_header_pow_request] = pow_request.to_json()
 

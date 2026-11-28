@@ -4,8 +4,8 @@ import { PowWorkerMainThreadAPI } from './webworker/powWorkerMT'
 
 export class PowMiddleware extends AbstractBaseMiddleware {
   constructor(
-    readonly httpHeaderPowRequest: string = "X-POWRequest",
-    readonly httpHeaderPowResponse: string = "X-POWResponse",
+    readonly httpHeaderPowRequest: string = "X-Pow-Request",
+    readonly httpHeaderPowResponse: string = "X-Pow-Response",
     readonly lsKeyCurrentPowResponse: string = "currentPowResponse",
     readonly lsKeyNextPowResponse: string = "nextPowResponse",
   ) {

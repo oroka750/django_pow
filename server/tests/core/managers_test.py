@@ -3,31 +3,31 @@ from datetime import datetime
 from dataclasses import replace
 from django.test import TestCase
 
-from ...pow.core.recorders import POWRecorderLocMem
-from ...pow.core.managers import POWManager
-from ...pow.helpers.converters import bytes_to_base64url
-from ...pow.helpers.structs import POWResponse
-from ...pow.helpers.exceptions import BadNonce, BadOptions
-from .._helpers.solve_pow import solve_pow
+from pow.core.stores import PowTokenStoreLocMem
+from pow.core.managers import PowManager
+from pow.helpers.converters import bytes_to_base64url
+from pow.helpers.structs import PowResponse
+from pow.helpers.exceptions import BadNonce, BadOptions
+from server.tests._helpers.solve_pow import solve_pow
 
 
-class TestPOWManager(TestCase):
+class TestPowManager(TestCase):
     def setUp(self):
-        self.manager = POWManager(
+        self.manager = PowManager(
             key=b"test_secret_key_1234567890",
             difficulty=1,
             challenge_timeout=100,
             challenge_timein=0
         )
-        self.recorder = POWRecorderLocMem()
-        self.manager.finalize(self.recorder)
+        self.token_store = PowTokenStoreLocMem()
+        self.manager.finalize(self.token_store)
         self.responses = []
 
     def tearDown(self) -> None:
         self.cleanUpStorage()
 
     def cleanUpStorage(self):
-        self.recorder._storage.clear()
+        self.token_store._storage.clear()
 
     def testVerifyResponse(self):
         """
@@ -36,7 +36,7 @@ class TestPOWManager(TestCase):
         3. Test if it rejects a response when tokens are exhausted (replay / overuse).
         4. Test if it rejects a response before timein.
         """
-        with patch.object(self.recorder, 'consume_token', return_value=0):
+        with patch.object(self.token_store, 'consume_token', return_value=0):
             # 1. Test if it rejects an expired response (+ test expiry boundary).
             signing_time = int(datetime(3000, 1, 1, 1, 0, 0, 0).timestamp())
             verifying_time_a = signing_time + 101
@@ -44,7 +44,7 @@ class TestPOWManager(TestCase):
             with patch('time.time', return_value=signing_time):
                 options = self.manager.generate_options()
                 nonce = solve_pow(challenge=options.challenge, difficulty=options.difficulty, nonce_min=options.nonceMinSize, algorithm=options.algorithm)
-                response = POWResponse(options=options, nonce=nonce)
+                response = PowResponse(options=options, nonce=nonce)
 
             with patch('time.time', return_value=verifying_time_a):
                 with self.assertRaises(BadOptions):
@@ -56,7 +56,7 @@ class TestPOWManager(TestCase):
         # 2. Test if it rejects a response with tampered options.
         options = self.manager.generate_options()
         nonce = solve_pow(challenge=options.challenge, difficulty=options.difficulty, nonce_min=options.nonceMinSize, algorithm=options.algorithm)
-        response = POWResponse(options=options, nonce=nonce)
+        response = PowResponse(options=options, nonce=nonce)
         self.manager.verify_response(response)
 
         tampered_options = [
@@ -69,7 +69,7 @@ class TestPOWManager(TestCase):
             replace(options, signature=b"tampered"),
         ]
         for opt in tampered_options:
-            tampered_response = POWResponse(
+            tampered_response = PowResponse(
                 options=opt,
                 nonce=nonce,
             )
@@ -80,7 +80,7 @@ class TestPOWManager(TestCase):
         # Set grant=1, cost=1 so the single response gets completely exhausted on first use.
         options = self.manager.generate_options()
         nonce = solve_pow(challenge=options.challenge, difficulty=options.difficulty, nonce_min=options.nonceMinSize, algorithm=options.algorithm)
-        response = POWResponse(options=options, nonce=nonce)
+        response = PowResponse(options=options, nonce=nonce)
         self.responses.append(response)
 
         # First use succeeds (consumes the 1 available token)
@@ -91,13 +91,13 @@ class TestPOWManager(TestCase):
             self.manager.verify_response(response, token_grant=1, token_cost=1)
 
         # 4. Test if it rejects a response before timein.
-        manager_with_timein = POWManager(
+        manager_with_timein = PowManager(
             key=b"test_secret_key_1234567890",
             difficulty=1,
             challenge_timeout=100,
             challenge_timein=2
         )
-        manager_with_timein.finalize(POWRecorderLocMem())
+        manager_with_timein.finalize(PowTokenStoreLocMem())
 
         with patch("time.time", return_value=1000):
             options = manager_with_timein.generate_options()
@@ -108,7 +108,7 @@ class TestPOWManager(TestCase):
             nonce_min=options.nonceMinSize,
             algorithm=options.algorithm,
         )
-        response = POWResponse(options=options, nonce=nonce)
+        response = PowResponse(options=options, nonce=nonce)
 
         with patch("time.time", return_value=1001):
             with self.assertRaises(BadOptions):
