@@ -5,7 +5,7 @@ from typing import Any
 
 from ..helpers.exceptions import InvalidArgument, InsufficientTokens
 
-class AbstractBasePOWRecorder(ABC):
+class AbstractBasePowTokenStore(ABC):
     def __init__(self, cache_client: Any | None = None) -> None:
         raise NotImplementedError()
 
@@ -19,7 +19,7 @@ class AbstractBasePOWRecorder(ABC):
     ) -> int:
         """
         Consumes pow token from cache storage.
-        If token_key is not found, it records the token with default values.
+        If token_key is not found, it initializes the token balance.
 
         Arguments:
             token_key: cache key to query cache storage with.
@@ -33,7 +33,7 @@ class AbstractBasePOWRecorder(ABC):
         pass
 
 
-class POWRecorderLocMem(AbstractBasePOWRecorder):
+class PowTokenStoreLocMem(AbstractBasePowTokenStore):
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._storage: dict[str, tuple[int, float]] = {}  # key -> (tokens, expire_at)

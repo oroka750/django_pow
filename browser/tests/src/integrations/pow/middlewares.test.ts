@@ -79,8 +79,8 @@ describe('PowMiddleware', () => {
 
   it('should initialize with default headers when arguments omitted', () => {
     const defaultMiddleware = new PowMiddleware()
-    expect(defaultMiddleware.httpHeaderPowRequest).toBe('X-POWRequest')
-    expect(defaultMiddleware.httpHeaderPowResponse).toBe('X-POWResponse')
+    expect(defaultMiddleware.httpHeaderPowRequest).toBe('X-Pow-Request')
+    expect(defaultMiddleware.httpHeaderPowResponse).toBe('X-Pow-Response')
   })
 
   it('should pass request through without modifications if currentPowResponse is null', async () => {

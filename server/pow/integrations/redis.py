@@ -1,10 +1,10 @@
 from redis import Redis
 
-from ..core.recorders import AbstractBasePOWRecorder
+from ..core.stores import AbstractBasePowTokenStore
 from ..helpers.exceptions import InvalidArgument, InsufficientTokens
 
 
-class POWRecorderRedis(AbstractBasePOWRecorder):
+class PowTokenStoreRedis(AbstractBasePowTokenStore):
     cache_client: Redis
 
     def __init__(self, cache_client: Redis) -> None:

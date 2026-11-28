@@ -3,12 +3,12 @@ import hashlib, hmac, json, secrets, struct, time
 from django.http import JsonResponse, HttpRequest
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from pow.decorators import require_pow
-from pow.core.managers import POWManager
+from pow.core.managers import PowManager
 from pow import settings
 from pow.helpers.structs import (
-    POWOptions, 
-    POWRequest, 
-    POWRequestStatusCode
+    PowOptions,
+    PowRequest,
+    PowRequestStatusCode
 )
 
 @require_pow(0)
@@ -32,7 +32,7 @@ def generate_custom_difficulty_challenge(request: HttpRequest):
         return JsonResponse({"error": "Invalid difficulty value"}, status=400)
 
     # Manually generate a pow request with desired difficulty
-    manager: POWManager = settings.POW_MANAGER
+    manager: PowManager = settings.POW_MANAGER
     challenge = secrets.token_bytes(manager.challenge_len)
 
     signing_time = int(time.time())
@@ -48,7 +48,7 @@ def generate_custom_difficulty_challenge(request: HttpRequest):
         + struct.pack(">B", manager.algorithm.value)
     )
 
-    options = POWOptions(
+    options = PowOptions(
         challenge=challenge,
         nonceMinSize=manager.nonce_min_len,
         nonceMaxSize=manager.nonce_max_len,
@@ -60,7 +60,7 @@ def generate_custom_difficulty_challenge(request: HttpRequest):
         signature=hmac.new(manager.key, message, hashlib.sha256).digest(),
     )
 
-    pow_request = POWRequest(options, status=POWRequestStatusCode.REQUIRED)
+    pow_request = PowRequest(options, status=PowRequestStatusCode.REQUIRED)
     response = JsonResponse({}, status=200)
     response.headers[settings.POW_HTTP_HEADER_POW_REQUEST] = pow_request.to_json()
     return response
