@@ -4,14 +4,14 @@ from django.test import Client, TestCase, override_settings
 from django.urls import path
 from unittest.mock import patch
 
-from ..pow import settings
-from ..pow.helpers.exceptions import InvalidArgument, BadNonce
-from ..pow.core import managers
-from ..pow.core.managers import POWManager
-from ..pow.core.recorders import POWRecorderLocMem
-from ..pow.helpers import structs
-from ..pow.helpers.converters import bytes_to_base64url
-from ..pow.decorators import require_pow
+from pow import settings
+from pow.helpers.exceptions import InvalidArgument, BadNonce
+from pow.core import managers
+from pow.core.managers import PowManager
+from pow.core.stores import PowTokenStoreLocMem
+from pow.helpers import structs
+from pow.helpers.converters import bytes_to_base64url
+from pow.decorators import require_pow
 
 
 @require_pow()
@@ -32,21 +32,21 @@ urlpatterns = [
     path("require-pow-test-c/", require_pow_test_view_c)
 ]
 
-test_manager = POWManager(
+test_manager = PowManager(
     key=b"test_secret_key_1234567890",
     difficulty=1,
     token_grant=6,
     token_cost=3
 )
-test_recorder = POWRecorderLocMem()
-test_manager.finalize(test_recorder)
+test_token_store = PowTokenStoreLocMem()
+test_manager.finalize(test_token_store)
 
 
 @override_settings(
     POW_MANAGER=test_manager,
-    POW_RECORDER=test_recorder,
-    POW_HTTP_HEADER_POW_RESPONSE='X-POWResponse',
-    POW_HTTP_HEADER_POW_REQUEST='X-POWRequest',
+    POW_TOKEN_STORE=test_token_store,
+    POW_HTTP_HEADER_POW_RESPONSE='X-Pow-Response',
+    POW_HTTP_HEADER_POW_REQUEST='X-Pow-Request',
     ROOT_URLCONF=__name__
 )
 class TestRequirePow(TestCase):
@@ -56,7 +56,7 @@ class TestRequirePow(TestCase):
         self.http_header_pow_request = settings.POW_HTTP_HEADER_POW_REQUEST
         self.http_header_pow_response = settings.POW_HTTP_HEADER_POW_RESPONSE
 
-    def helper_get_token_key(self, response: structs.POWResponse) -> str:
+    def helper_get_token_key(self, response: structs.PowResponse) -> str:
         return f"pow_response:{bytes_to_base64url(response.options.challenge + response.nonce)}"
 
     def testSuccess(self):
@@ -70,10 +70,10 @@ class TestRequirePow(TestCase):
         # Generate a valid dummy response object for testing
         options = self.manager.generate_options()
         dummy_nonce = b'\x01'
-        pow_response = structs.POWResponse(options=options, nonce=dummy_nonce)
+        pow_response = structs.PowResponse(options=options, nonce=dummy_nonce)
 
         # 1. Test if require-pow-test-b consumes 5 tokens.
-        with patch.object(managers.POWManager, 'verify_response', return_value=0):
+        with patch.object(managers.PowManager, 'verify_response', return_value=0):
             response = self.client.get(
                 "/require-pow-test-b/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -81,7 +81,7 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 2. Test if require-pow-test-c consumes 0 tokens.
-        with patch.object(managers.POWManager, 'verify_response', return_value=5):
+        with patch.object(managers.PowManager, 'verify_response', return_value=5):
             response = self.client.get(
                 "/require-pow-test-c/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -89,7 +89,7 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 3. Test if require-pow-test-a consumes 3 tokens.
-        with patch.object(managers.POWManager, 'verify_response', return_value=0):
+        with patch.object(managers.PowManager, 'verify_response', return_value=0):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -97,7 +97,7 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # 4. Test initialization and consumption on first valid response
-        with patch.object(managers.POWManager, 'verify_response', return_value=3):
+        with patch.object(managers.PowManager, 'verify_response', return_value=3):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -124,9 +124,9 @@ class TestRequirePow(TestCase):
 
         # 2. Test if it rejects request with insufficient tokens.
         options = self.manager.generate_options()
-        pow_response = structs.POWResponse(options=options, nonce=b'\x02')
+        pow_response = structs.PowResponse(options=options, nonce=b'\x02')
 
-        with patch.object(managers.POWManager, 'verify_response', side_effect=BadNonce("Insufficient")):
+        with patch.object(managers.PowManager, 'verify_response', side_effect=BadNonce("Insufficient")):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -134,16 +134,16 @@ class TestRequirePow(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json(), {"error": "pow required"})
 
-    def testPOWRequestFeature(self):
+    def testPowRequestFeature(self):
         """
         1. Test if it does not attach pow request when remaining tokens are sufficient.
         2. Test if it attaches pow request when remaining tokens are insufficient/low.
         """
         options = self.manager.generate_options()
-        pow_response = structs.POWResponse(options=options, nonce=b'\x03')
+        pow_response = structs.PowResponse(options=options, nonce=b'\x03')
 
         # 1. Remaining tokens sufficient (remaining = 3, token_grant = 6 -> 3*3 = 9 >= 6, no header)
-        with patch.object(managers.POWManager, 'verify_response', return_value=3):
+        with patch.object(managers.PowManager, 'verify_response', return_value=3):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}
@@ -152,7 +152,7 @@ class TestRequirePow(TestCase):
         self.assertIsNone(response.headers.get(self.http_header_pow_request, None))
 
         # 2. Remaining tokens low (remaining = 1 -> 1*3 < 6, attaches SUGGESTED/REQUIRED)
-        with patch.object(managers.POWManager, 'verify_response', return_value=1):
+        with patch.object(managers.PowManager, 'verify_response', return_value=1):
             response = self.client.get(
                 "/require-pow-test-a/", 
                 **{f"HTTP_{self.http_header_pow_response.upper().replace('-', '_')}": pow_response.to_json()}

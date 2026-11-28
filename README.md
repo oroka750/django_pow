@@ -38,7 +38,7 @@ def my_heavy_loading_view(request):
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "pow.middlewares.POWMiddleware",
+    "pow.middlewares.PowMiddleware",
     # Other middleware...
 ]
 ```
@@ -101,18 +101,18 @@ rm -f fetcher-src-0.1.0.tgz
 ```python
 # project/settings.py
 import os
-from pow.core.managers import POWManager
-from pow.integrations.redis import POWRecorderRedis
+from pow.core.managers import PowManager
+from pow.integrations.redis import PowTokenStoreRedis
 from redis import Redis
 
 INSTALLED_APPS = [
     # Other apps...
-    'pow.apps.POWConfig',
+    'pow.apps.PowConfig',
 ]
 
 ...
 
-POW_MANAGER = POWManager(
+POW_MANAGER = PowManager(
     key="my_super_strong_key".encode(),
     difficulty=20,
     challenge_timeout=3600,
@@ -126,7 +126,7 @@ pow_cache_client = Redis(
 )
 pow_cache_client.config_set("maxmemory-policy", "noeviction")
 
-POW_RECORDER = POWRecorderRedis(pow_cache_client)
+POW_TOKEN_STORE = PowTokenStoreRedis(pow_cache_client)
 ```
 
 

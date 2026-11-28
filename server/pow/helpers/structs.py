@@ -12,7 +12,7 @@ class HashAlgorithm(Enum):
     SHA512 = 2
 
 @dataclass
-class POWOptions:
+class PowOptions:
     challenge: bytes
     nonceMinSize: int
     nonceMaxSize: int
@@ -66,15 +66,15 @@ class POWOptions:
         return json.dumps(self.to_dict())
 
 
-class POWRequestStatusCode(Enum):
+class PowRequestStatusCode(Enum):
     SUGGESTED = 200
     REQUIRED = 400
 
 
 @dataclass
-class POWRequest:
-    options: POWOptions
-    status: POWRequestStatusCode
+class PowRequest:
+    options: PowOptions
+    status: PowRequestStatusCode
 
     @classmethod
     def from_json(cls, pow_request_json: str | dict) -> Self:
@@ -90,8 +90,8 @@ class POWRequest:
         try:
             pow_options_json = pow_request_json['options']
             return cls(
-                options = POWOptions.from_json(pow_options_json),
-                status = POWRequestStatusCode(pow_request_json['status'])
+                options = PowOptions.from_json(pow_options_json),
+                status = PowRequestStatusCode(pow_request_json['status'])
             )
         except (KeyError, ValueError, TypeError, Malformed):
             raise Malformed()
@@ -104,8 +104,8 @@ class POWRequest:
 
 
 @dataclass
-class POWResponse:
-    options: POWOptions
+class PowResponse:
+    options: PowOptions
     nonce: bytes
 
     @classmethod
@@ -122,7 +122,7 @@ class POWResponse:
         try:
             pow_options_json = pow_response_json['options']
             return cls(
-                options = POWOptions.from_json(pow_options_json),
+                options = PowOptions.from_json(pow_options_json),
                 nonce = base64url_to_bytes(pow_response_json['nonce'])
             )
         except (KeyError, ValueError, TypeError, Malformed):
