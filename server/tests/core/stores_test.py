@@ -1,3 +1,4 @@
+import socket
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from django.test import TestCase
@@ -12,7 +13,9 @@ class TestPowTokenStoreRedis(TestCase):
     def setUp(self):
         try:
             from redis import Redis
-            self.cache_client = Redis(host="localhost", port=6379, db=0)
+            with socket.create_connection(("localhost", 6379), timeout=1):
+                pass
+            self.cache_client = Redis(host="localhost", port=6379, db=0, socket_connect_timeout=1)
             self.cache_client.ping()
         except Exception:
             self.skipTest("Redis is not available.")

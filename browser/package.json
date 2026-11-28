@@ -3,10 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
   "files": [
     "fetcher/src"
   ],
   "exports": {
     "./*": "./fetcher/src/*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

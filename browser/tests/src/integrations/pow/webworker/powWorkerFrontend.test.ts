@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PowWorkerFrontendAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerFrontend';
+import { PowWorkerMainThreadAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerMT';
 import { PowOptions, PowWorkerResponseStatus, type PowWorkerResponse } from '../../../../../fetcher/src/integrations/pow/helpers/structs';
 
-describe('PowWorkerFrontendAPI', () => {
+describe('PowWorkerMainThreadAPI', () => {
   // init mocks
   let worker: Worker;
   let postMessage: ReturnType<typeof vi.fn>;
-  let frontend: PowWorkerFrontendAPI;
+  let frontend: PowWorkerMainThreadAPI;
 
   const optionsJSON = {
     challenge: 'test-challenge',
@@ -15,6 +15,7 @@ describe('PowWorkerFrontendAPI', () => {
 
   const options = {
     toJSON: vi.fn(() => optionsJSON),
+    ensureReady: vi.fn().mockResolvedValue(undefined),
   } as unknown as PowOptions;
 
   const emitMessage = (response: PowWorkerResponse) => {
@@ -33,7 +34,7 @@ describe('PowWorkerFrontendAPI', () => {
       postMessage,
     } as unknown as Worker;
 
-    frontend = new PowWorkerFrontendAPI(worker);
+    frontend = new PowWorkerMainThreadAPI(worker);
     vi.clearAllMocks();
   });
 

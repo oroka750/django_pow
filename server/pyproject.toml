@@ -12,6 +12,17 @@ dependencies = [
 
 [project.optional-dependencies]
 redis = ["redis>=4.0"]
+test = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "redis>=4.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["pow", "pow.*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+python_files = ["*_test.py"]
+pythonpath = [".."]
+testpaths = ["tests"]
