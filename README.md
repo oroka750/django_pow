@@ -1,14 +1,33 @@
 # django_pow
 
-A Django implementation of Proof-of-work-based ratelimiting with simple decorator and middleware usage.
+A Django implementation of Proof-of-Work-based rate limiting with simple decorator and middleware usage.
 
-This library also includes a browser implementation (fetch wrapper) using WebWorkers + WebAssembly.
+This library also includes a browser implementation (fetch wrapper) using WebWorkers and WebAssembly.
 
+## Limitations & Precautions
 
-## Limits & Precaution
-PoW helps mitigate application and its backward (i.e. database) layer resource exhaustion by requiring clients to perform computational work before accessing protected endpoints. 
+PoW helps mitigate resource exhaustion at the application layer and downstream services (e.g. databases) by requiring clients to perform computational work before accessing protected endpoints.
 
-But it does not replace infrastructure-level DoS mitigation or request rate limiting: It does not prevent DoS of invalid request from exhausting application either cache layer resource practically.
+However, it does not replace infrastructure-level Denial of Service (DoS) mitigation or conventional rate limiting. In particular, it does not prevent invalid requests from consuming application or cache resources.
+
+### Browser Integration
+
+A Single Page Application (SPA) is the recommended usage pattern, as the `Fetcher` instance can be maintained throughout the application's lifecycle.
+
+Destroying or recreating the `Fetcher` instance while PoW computation or token rotation is in progress may interrupt those operations.
+
+### Impact on Client Devices
+
+Proof-of-work requires client devices to perform computational work, consuming CPU resources and potentially increasing power consumption.
+
+Depending on the configured difficulty and device capabilities, this may result in:
+
+- Increased CPU utilization and battery consumption.
+- Additional heat generation, particularly on mobile devices.
+- Increased request latency on low-performance devices.
+- Reduced responsiveness of other applications or browser tabs when computational resources are limited.
+
+A difficulty testing interface is available in the example project.
 
 
 ## Requirements & Dependencies
@@ -130,6 +149,7 @@ POW_TOKEN_STORE = PowTokenStoreRedis(pow_cache_client)
 
 
 ## Try Example Project
+
 powershell (Windows)
 ```powershell
 # cd path/to/your/sandbox
