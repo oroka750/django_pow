@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { PowMiddleware } from '../../../../fetcher/src/integrations/pow/middlewares'
 import { PowRequest, PowRequestStatusCode, PowResponse, PowOptions, HashAlgorithm } from '../../../../fetcher/src/integrations/pow/helpers/structs'
-import { PowWorkerFrontendAPI } from '../../../../fetcher/src/integrations/pow/webworker/powWorkerFrontend'
+import { PowWorkerMainThreadAPI } from '../../../../fetcher/src/integrations/pow/webworker/powWorkerMT'
 
 const { mockWorkerSolve } = vi.hoisted(() => ({
   mockWorkerSolve: vi.fn(),
 }))
 
-vi.mock('../../../../fetcher/src/integrations/pow/webworker/powWorkerFrontend', () => ({
-  PowWorkerFrontendAPI: vi.fn().mockImplementation(function () {
+vi.mock('../../../../fetcher/src/integrations/pow/webworker/powWorkerMT', () => ({
+  PowWorkerMainThreadAPI: vi.fn().mockImplementation(function () {
     return {
       solvePow: mockWorkerSolve,
     }
@@ -130,9 +130,9 @@ describe('PowMiddleware', () => {
     // Wait for the background rotation promise
     await (middleware as any).rotationsLocal
 
-    // Verify worker was triggered in background and next response stored
+    // Verify worker was triggered in background and its response stored
     expect(mockWorkerSolve).toHaveBeenCalledTimes(1)
-    expect(mockStorage.getItem('nextPowResponse')).not.toBeNull()
+    expect(mockStorage.getItem('currentPowResponse')).not.toBeNull()
   })
 
   it('should block, solve, and retry when REQUIRED status arrives on 403', async () => {

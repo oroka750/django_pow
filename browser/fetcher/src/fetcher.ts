@@ -33,20 +33,23 @@ export class Fetcher {
     init?: RequestInit
   ): Promise<Response> {
     let request = new Request(input, init)
+    const shouldProcessWithMiddleware = this.validateOrigin(request.url)
 
-    if (this.validateOrigin(request.url)) {
+    if (shouldProcessWithMiddleware) {
       for (const middleware of this.middlewares) {
         request = await middleware.processRequest(request)
       }
     }
-    if (!this.validateOrigin(request.url)) throw new TypeError('Request url is changed by middleware.')
+    if (shouldProcessWithMiddleware && !this.validateOrigin(request.url)) {
+      throw new TypeError('Request origin is changed by middleware.')
+    }
 
     let response = await fetch(
       request.clone(),
       {}
     )
 
-    if (this.validateOrigin(request.url) && this.validateOrigin(response.url)) {
+    if (shouldProcessWithMiddleware && this.validateOrigin(response.url)) {
       for (const middleware of [...this.middlewares].reverse()) {
         const processResponseReturn = await middleware.processResponse(response, request)
         response = processResponseReturn[0]

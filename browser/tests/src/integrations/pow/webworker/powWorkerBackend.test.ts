@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { PowOptions, HashAlgorithm, PowWorkerCommand, PowWorkerResponseStatus, SolvePowReturn} from '../../../../../fetcher/src/integrations/pow/helpers/structs'
-import { PowWorkerBackendAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerBackend'
+import { PowWorkerWorkerThreadAPI } from '../../../../../fetcher/src/integrations/pow/webworker/powWorkerWT'
 
 // Helper to verify nonce client-side using Web Crypto API
 const verifyNonce = async (options: PowOptions, nonce: Uint8Array): Promise<boolean> => {
@@ -25,11 +25,11 @@ const verifyNonce = async (options: PowOptions, nonce: Uint8Array): Promise<bool
   return true
 }
 
-describe('PowWorkerBackendAPI integration', () => {
-  let manager: PowWorkerBackendAPI
+describe('PowWorkerWorkerThreadAPI integration', () => {
+  let manager: PowWorkerWorkerThreadAPI
 
   beforeAll(async () => {
-    manager = await PowWorkerBackendAPI.construct()
+    manager = await PowWorkerWorkerThreadAPI.construct()
   })
 
   const solve = (options: PowOptions) =>

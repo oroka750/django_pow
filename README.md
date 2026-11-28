@@ -16,6 +16,23 @@ But it does not replace infrastructure-level DoS mitigation or request rate limi
 - Django 4.2+
 - Redis 4.0+
 
+## Running Tests
+
+### Django
+
+```powershell
+py -m pip install -e "./server[test]"
+py -m pytest
+```
+
+### Browser
+
+```powershell
+cd browser
+npm install
+npm test
+```
+
 
 ## Example Usage
 
